@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function () {
+            var vv = window.visualViewport;
+            var w = vv ? vv.width : window.innerWidth;
+            var h = vv ? vv.height : window.innerHeight;
+            document.documentElement.style.setProperty('--vw-px', w + 'px');
+            document.documentElement.style.setProperty('--vh-px', h + 'px');
+        })();
+    </script>
+    <title>Matteo G(r)eek — Cybersecurity Engineer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Matteo G(r)eek — cybersecurity engineer &amp; penetration tester from Italy.">
+    <meta name="theme-color" content="#050506">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Matteo G(r)eek">
+    <meta property="og:description"
+        content="A LucasArts-style, point-and-click portfolio. Click around the room to explore.">
+    <meta property="og:image" content="scene.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cg fill='%2300ffff'%3E%3Crect x='4' y='3' width='8' height='2'/%3E%3Crect x='3' y='5' width='10' height='5'/%3E%3Crect x='4' y='10' width='2' height='2'/%3E%3Crect x='10' y='10' width='2' height='2'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Crect x='5' y='6' width='2' height='2'/%3E%3Crect x='9' y='6' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="scene.webp" type="image/webp">
+    <link rel="preload" as="image" href="scene.png" type="image/png">
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Matteo G(r)eek",
+    "jobTitle": "Cybersecurity Engineer",
+    "description": "Cybersecurity engineer and penetration tester based in Italy.",
+    "email": "matgrec@gmail.com",
+    "url": "https://matteo-gr-eek.it",
+    "sameAs": []
+}
+</script>
+
+    <style>
+        :root {
+            --bg-void: #050506;
+            --ink: #e7ede7;
+            --scumm-cyan: #00ffff;
+            --scumm-green: #29ff7a;
+            --scumm-red: #ff3b3b;
+            --scumm-purple: #ff5cf0;
+            --scumm-orange: #ffaa00;
+            --panel-bg: rgba(0, 0, 0, 0.97);
+            --font-body: 'VT323', monospace;
+            --font-display: 'Press Start 2P', monospace;
+            --room-w: 1408;
+            --room-h: 768;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            background: radial-gradient(ellipse at center, #0c0e10 0%, var(--bg-void) 75%);
+            color: var(--ink);
+            font-family: var(--font-body);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: var(--vh-px, 100vh);
+            width: 100vw;
+            width: var(--vw-px, 100vw);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Focus visibility, retro-styled, kept for every interactive element */
+        a:focus-visible,
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 2px dashed var(--scumm-cyan);
+            outline-offset: 3px;
+        }
+
+        #viewport-rotator {
+            width: 100vw;
+            width: var(--vw-px, 100vw);
+            height: 100vh;
+            height: var(--vh-px, 100vh);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-window {
+            position: relative;
+            width: min(100vw, calc(100vh * (var(--room-w) / var(--room-h))));
+            width: min(var(--vw-px, 100vw), calc(var(--vh-px, 100vh) * (var(--room-w) / var(--room-h))));
+            height: min(100vh, calc(100vw * (var(--room-h) / var(--room-w))));
+            height: min(var(--vh-px, 100vh), calc(var(--vw-px, 100vw) * (var(--room-h) / var(--room-w))));
+            aspect-ratio: var(--room-w) / var(--room-h);
+            border: 4px solid #1a1a1a;
+            outline: 1px solid #000;
+            background-image: url('scene.png');
+            /* fallback for browsers without image-set support */
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        @media (orientation: portrait) {
+            #viewport-rotator {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vh;
+                width: var(--vh-px, 100vh);
+                height: 100vw;
+                height: var(--vw-px, 100vw);
+                transform-origin: top left;
+                transform: rotate(90deg) translateY(-100%);
+            }
+
+            #game-window {
+                width: min(100vh, calc(100vw * (var(--room-w) / var(--room-h))));
+                width: min(var(--vh-px, 100vh), calc(var(--vw-px, 100vw) * (var(--room-w) / var(--room-h))));
+                height: min(100vw, calc(100vh * (var(--room-h) / var(--room-w))));
+                height: min(var(--vw-px, 100vw), calc(var(--vh-px, 100vh) * (var(--room-h) / var(--room-w))));
+            }
+        }
+
+        @supports (background-image: image-set(url('scene.webp') type('image/webp'))) {
+            #game-window {
+                background-image: image-set(url('scene.webp') type('image/webp'), url('scene.png') type('image/png'));
+            }
+        }
+
+        /* Cinematic vignette, purely decorative */
+        #vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            box-shadow: inset 0 0 min(8vw, 8vh) rgba(0, 0, 0, 0.55);
+        }
+
+        /* =========================================
+       AMBIENT LIGHTING
+       ========================================= */
+        @keyframes scroll-scanlines {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(4px);
+            }
+        }
+
+        #scanline-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70.5%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        #scanline-overlay::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 0;
+            width: 100%;
+            height: calc(100% + 4px);
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
+            background-size: 100% 4px;
+            animation: scroll-scanlines 0.5s linear infinite;
+            will-change: transform;
+        }
+
+        @keyframes monitor-pulse {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.05);
+            }
+        }
+
+        .screen-glow {
+            position: absolute;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.28) 0%, rgba(0, 255, 255, 0) 70%);
+            animation: monitor-pulse 4s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 3;
+            will-change: opacity, transform;
+        }
+
+        #laptop-glow {
+            top: 45%;
+            left: 35%;
+            width: 15%;
+            height: 20%;
+        }
+
+        #crt-glow {
+            top: 28%;
+            left: 28%;
+            width: 18%;
+            height: 25%;
+            animation-delay: 1s;
+        }
+
+        @keyframes lava-pulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        #lava-light {
+            position: absolute;
+            top: 30%;
+            left: -1%;
+            width: 10%;
+            height: 35%;
+            background: radial-gradient(circle, rgba(255, 100, 0, 0.35) 0%, rgba(255, 100, 0, 0) 70%);
+            animation: lava-pulse 6s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 3;
+            will-change: opacity;
+        }
+
+        /* =========================================
+       HOTSPOTS
+       ========================================= */
+        .object-hotspot {
+            position: absolute;
+            cursor: crosshair;
+            z-index: 5;
+            border-radius: 2px;
+            transition: box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .object-hotspot:hover,
+        .object-hotspot:focus-visible {
+            background-color: rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+        }
+
+        body.show-highlights .object-hotspot::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 2px solid rgba(0, 255, 255, 0.65);
+            border-radius: inherit;
+            pointer-events: none;
+            animation: highlight-pulse 1.6s ease-in-out infinite;
+            will-change: opacity;
+        }
+
+        @keyframes highlight-pulse {
+
+            0%,
+            100% {
+                opacity: 0.35;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        #obj-lava {
+            top: 34%;
+            left: 0.5%;
+            width: 5.5%;
+            height: 28%;
+        }
+
+        #obj-laptop {
+            top: 44%;
+            left: 34.5%;
+            width: 21%;
+            height: 26%;
+        }
+
+        #obj-character {
+            top: 19%;
+            left: 46.5%;
+            width: 17%;
+            height: 46%;
+        }
+
+        #obj-skull {
+            top: 5%;
+            left: 76.5%;
+            width: 6.5%;
+            height: 12%;
+        }
+
+        #obj-lichking {
+            top: 46%;
+            left: 90.5%;
+            width: 7.5%;
+            height: 16%;
+        }
+
+        #obj-c64 {
+            top: 51%;
+            left: 71%;
+            width: 20%;
+            height: 20%;
+        }
+
+        #obj-wow {
+            top: 41%;
+            left: 12%;
+            width: 8%;
+            height: 15%;
+        }
+
+        #obj-comi {
+            top: 27%;
+            left: 73%;
+            width: 13%;
+            height: 15%;
+        }
+
+        /* =========================================
+       ACTION LINE / VERB MENU / LINKS
+       ========================================= */
+        /* =========================================
+       UI BACKDROP + WOOD TRIM (replaces the baked-in
+       border from the source image, drawn entirely in CSS)
+       ========================================= */
+        #ui-backdrop {
+            position: absolute;
+            top: 70.5%;
+            left: 0;
+            width: 100%;
+            height: 29.5%;
+            background-color: #000;
+            border-top: clamp(3px, 0.55vh, 7px) solid #000;
+            border-image: linear-gradient(to right, #2e1a0c, #6b4226 8%, #8a5a34 50%, #6b4226 92%, #2e1a0c) 1;
+            box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.5);
+            z-index: 9;
+        }
+
+        #action-line {
+            position: absolute;
+            top: 70.5%;
+            left: 0;
+            width: 100%;
+            height: 4%;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--scumm-green);
+            font-size: clamp(1.1rem, 2.4vw, 2rem);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 10;
+        }
+
+        #action-line .obj-name {
+            color: #fff;
+            margin-left: 0.5ch;
+        }
+
+        #verbs-overlay {
+            position: absolute;
+            top: 74.5%;
+            left: 0;
+            width: 100%;
+            height: 6.7%;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(8px, 1.8vw, 22px);
+            z-index: 10;
+        }
+
+        .verb-btn {
+            background: transparent;
+            color: white;
+            font-family: inherit;
+            font-size: clamp(0.95rem, 2vw, 1.5rem);
+            border: clamp(1px, 0.2vw, 2px) solid;
+            padding: 2px clamp(6px, 1.3vw, 18px);
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background-color 0.1s ease, color 0.1s ease;
+        }
+
+        .verb-btn:hover,
+        .verb-btn.active {
+            background: white;
+            color: #000 !important;
+        }
+
+        #verb-use {
+            border-color: var(--scumm-green);
+            color: var(--scumm-green);
+        }
+
+        #verb-look {
+            border-color: var(--scumm-red);
+            color: var(--scumm-red);
+        }
+
+        #verb-talk {
+            border-color: var(--scumm-green);
+            color: var(--scumm-green);
+        }
+
+        #verb-push {
+            border-color: var(--scumm-green);
+            color: var(--scumm-green);
+        }
+
+        #verb-pull {
+            border-color: var(--scumm-cyan);
+            color: var(--scumm-cyan);
+        }
+
+        #links-overlay {
+            position: absolute;
+            top: 82.2%;
+            left: 44%;
+            width: 55%;
+            height: 17%;
+            background-color: #000;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            align-content: center;
+            row-gap: clamp(2px, 0.6vh, 9px);
+            column-gap: 20px;
+            z-index: 10;
+        }
+
+        .menu-link {
+            background: none;
+            border: none;
+            font-family: inherit;
+            color: var(--scumm-cyan);
+            text-decoration: none;
+            font-size: clamp(0.85rem, 1.8vw, 1.35rem);
+            cursor: pointer;
+            text-align: left;
+            white-space: nowrap;
+            justify-self: start;
+        }
+
+        .menu-link:hover,
+        .menu-link:focus-visible {
+            color: #fff;
+        }
+
+        .menu-link::before {
+            content: "[";
+            color: #444;
+            margin-right: 4px;
+        }
+
+        .menu-link::after {
+            content: "]";
+            color: #444;
+            margin-left: 4px;
+        }
+
+        .menu-link.highlight {
+            color: var(--scumm-orange);
+        }
+
+        #profile-panel {
+            position: absolute;
+            top: 82%;
+            left: 0;
+            width: 44%;
+            height: 18%;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.4vw, 16px);
+            padding: 0 clamp(10px, 1.6vw, 20px);
+            z-index: 10;
+        }
+
+        #profile-avatar {
+            width: clamp(46px, 8.2vw, 92px);
+            height: clamp(46px, 8.2vw, 92px);
+            flex-shrink: 0;
+            object-fit: cover;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            border: 2px solid #241f1a;
+        }
+
+        #profile-text {
+            min-width: 0;
+        }
+
+        #profile-text p {
+            margin: 0;
+            line-height: 1.28;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            color: var(--scumm-orange);
+            font-size: clamp(0.7rem, 1.5vw, 1.05rem);
+            margin-bottom: 4px !important;
+        }
+
+        .profile-role,
+        .profile-tagline {
+            color: #d9cdb6;
+            font-size: clamp(0.85rem, 1.7vw, 1.25rem);
+        }
+
+        .profile-email a {
+            color: var(--scumm-cyan);
+            text-decoration: none;
+            font-size: clamp(0.85rem, 1.7vw, 1.25rem);
+        }
+
+        .profile-email a:hover,
+        .profile-email a:focus-visible {
+            color: #fff;
+        }
+
+        /* =========================================
+       UTILITY BUTTONS (highlight)
+       ========================================= */
+        .utility-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 20;
+            color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.65);
+            padding: 4px 8px;
+            font-family: var(--font-body);
+            font-size: clamp(11px, 1.4vw, 14px);
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .utility-btn:hover,
+        .utility-btn[aria-pressed="true"] {
+            color: var(--scumm-cyan);
+            border-color: var(--scumm-cyan);
+        }
+
+        /* =========================================
+       SMALL INTERACTION POPUP (New Tooltip)
+       ========================================= */
+        #interaction-popup {
+            position: absolute;
+            background: var(--panel-bg);
+            border: 2px solid var(--scumm-cyan);
+            color: var(--scumm-green);
+            padding: clamp(8px, 1.5vw, 14px) clamp(10px, 2vw, 18px);
+            font-size: clamp(1.1rem, 2vw, 1.6rem);
+            line-height: 1.3;
+            max-width: 35%;
+            /* Keep it from stretching across the room */
+            text-align: center;
+            z-index: 50;
+            display: none;
+            pointer-events: none;
+            /* Allows clicks to pass through */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
+            transform: translate(-50%, 0);
+        }
+
+        /* =========================================
+       MAIN CONTENT MODAL (For Portfolio Pages)
+       ========================================= */
+        #content-modal {
+            position: absolute;
+            top: 12%;
+            left: 12%;
+            right: 12%;
+            bottom: 32%;
+            background: var(--panel-bg);
+            border: 4px solid var(--scumm-cyan);
+            padding: clamp(14px, 3vw, 30px);
+            display: none;
+            z-index: 100;
+            overflow-y: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.25);
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        #content-modal.open {
+            display: block;
+        }
+
+        #content-modal.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #content-modal::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        #content-modal::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        #content-modal::-webkit-scrollbar-thumb {
+            background: #1c3a3a;
+            border: 1px solid var(--scumm-cyan);
+        }
+
+        .close-btn {
+            float: right;
+            color: var(--scumm-red);
+            cursor: pointer;
+            font-size: clamp(1.1rem, 2.3vw, 1.7rem);
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            color: var(--scumm-orange);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-size: clamp(1rem, 2.1vw, 1.5rem);
+            line-height: 1.5;
+        }
+
+        .modal-eyebrow {
+            color: var(--scumm-green);
+            font-size: clamp(0.85rem, 1.7vw, 1.15rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        p {
+            font-size: clamp(0.95rem, 2vw, 1.3rem);
+            line-height: 1.55;
+            color: #eee;
+            margin-bottom: 10px;
+        }
+
+        .modal-body ul {
+            list-style: none;
+            margin: 10px 0 18px 0;
+        }
+
+        .modal-body li {
+            font-size: clamp(0.95rem, 2vw, 1.3rem);
+            line-height: 1.5;
+            color: #eee;
+            padding-left: 1.4em;
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .modal-body li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--scumm-green);
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 18px 0;
+        }
+
+        .tag {
+            border: 1px solid var(--scumm-cyan);
+            color: var(--scumm-cyan);
+            padding: 2px 10px;
+            font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+            border-radius: 2px;
+        }
+
+        .modal-body a.inline-link {
+            color: var(--scumm-cyan);
+        }
+
+        .modal-body a.inline-link:hover {
+            color: #fff;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px dashed #333;
+            margin: 18px 0;
+        }
+
+        /* =========================================
+       BOOT SCREEN
+       ========================================= */
+        #boot-screen {
+            position: absolute;
+            inset: 0;
+            z-index: 200;
+            background: #000;
+            color: var(--scumm-green);
+            font-family: var(--font-body);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(20px, 5vw, 60px);
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        #boot-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #boot-lines {
+            font-size: clamp(0.9rem, 2vw, 1.4rem);
+            line-height: 1.6;
+        }
+
+        #boot-lines div {
+            opacity: 0;
+            animation: boot-line-in 0.05s forwards;
+        }
+
+        @keyframes boot-line-in {
+            to {
+                opacity: 1;
+            }
+        }
+
+        #boot-prompt {
+            margin-top: 24px;
+            font-size: clamp(0.9rem, 2vw, 1.4rem);
+            opacity: 0;
+            animation: blink-cursor 1s steps(1) infinite;
+        }
+
+        #boot-prompt.visible {
+            opacity: 1;
+            animation: blink-cursor 1s steps(2) infinite;
+        }
+
+        @keyframes blink-cursor {
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        /* ---------- Rotate hint (phone-only, portrait-only) ---------- */
+        #rotate-hint {
+            display: none;
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            z-index: 300;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid var(--scumm-orange);
+            border-radius: 6px;
+            padding: 8px 14px;
+            pointer-events: none;
+            animation: rotate-hint-pulse 2s ease-in-out infinite;
+            opacity: 1;
+            transition: opacity 0.6s ease;
+        }
+
+        /* Added by JS ~30s after load so the hint doesn't sit on screen
+           forever and cover the room. display:none (not just opacity)
+           once fully faded, so it also stops blocking any (unlikely)
+           pointer events for good. */
+        #rotate-hint.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @media (orientation: portrait) {
+            #rotate-hint {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        @keyframes rotate-hint-pulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #scanline-overlay::before,
+            .screen-glow,
+            #lava-light,
+            body.show-highlights .object-hotspot::after,
+            #rotate-hint,
+            #boot-prompt {
+                animation: none !important;
+            }
+
+            #content-modal {
+                transition: none;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .utility-btn {
+                top: 6px;
+                left: 6px;
+                padding: 3px 6px;
+            }
+        }
+
+        /* Visually hidden but accessible to screen readers and search engines */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 class="sr-only">Matteo G(r)eek — Cybersecurity Engineer &amp; Penetration Tester</h1>
+    <p class="sr-only">Interactive point-and-click portfolio. Cybersecurity engineer based in Italy.</p>
+
+    <noscript>
+        <div style="max-width:640px;margin:60px auto;padding:24px;font-family:monospace;color:#e7ede7;line-height:1.6;">
+            <h1>Matteo G(r)eek — Cybersecurity Engineer</h1>
+            <p>This portfolio is an interactive experience that needs JavaScript enabled to run. In the meantime, here's
+                how to reach me:</p>
+            <p>Email: <a href="mailto:matgrec@gmail.com" style="color:#00ffff;">matgrec@gmail.com</a></p>
+        </div>
+    </noscript>
+
+    <div id="viewport-rotator">
+        <div id="game-window">
+
+            <div id="boot-screen" role="button" tabindex="0" aria-label="Skip intro">
+                <div id="boot-lines"></div>
+                <div id="boot-prompt">▌ click, tap, or press any key to continue</div>
+            </div>
+
+            <button class="utility-btn" id="highlight-utility" onclick="toggleHighlights()" aria-pressed="false">[
+                HIGHLIGHT OBJECTS ]</button>
+
+            <!-- The new interactive popup tooltip (decorative, typewriter effect) -->
+            <div id="interaction-popup" aria-hidden="true"></div>
+            <!-- Accessible announcement of the same line, set once, not char-by-char -->
+            <div id="interaction-announcer" class="sr-only" aria-live="polite"></div>
+
+            <div id="content-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+                <button class="close-btn" onclick="closeModal()" aria-label="Close">[X] CLOSE</button>
+                <div id="modal-body" class="modal-body"></div>
+            </div>
+
+            <div id="scanline-overlay"></div>
+            <div class="screen-glow" id="laptop-glow"></div>
+            <div class="screen-glow" id="crt-glow"></div>
+            <div id="lava-light"></div>
+            <div id="vignette"></div>
+
+            <div class="object-hotspot" id="obj-lava" data-name="Lava Lamp" tabindex="0" role="button"></div>
+            <div class="object-hotspot" id="obj-laptop" data-name="Secure Laptop" tabindex="0" role="button"></div>
+            <div class="object-hotspot" id="obj-character" data-name="Matteo" tabindex="0" role="button"></div>
+            <div class="object-hotspot" id="obj-skull" data-name="Voodoo Skull" tabindex="0" role="button"></div>
+            <div class="object-hotspot" id="obj-lichking" data-name="Helm of the Lich King" tabindex="0" role="button">
+            </div>
+            <div class="object-hotspot" id="obj-c64" data-name="Mysterious Machine" tabindex="0" role="button"></div>
+            <div class="object-hotspot" id="obj-wow" data-name="The Dark Portal" tabindex="0" role="button"></div>
+            <div class="object-hotspot" id="obj-comi" data-name="The Curse of Monkey Island" tabindex="0" role="button">
+            </div>
+
+            <div id="ui-backdrop"></div>
+            <div id="action-line">Look at</div>
+
+            <div id="verbs-overlay" role="group" aria-label="Verb selector">
+                <button class="verb-btn" id="verb-use" onclick="setVerb('Use', this)">Use</button>
+                <button class="verb-btn active" id="verb-look" onclick="setVerb('Look at', this)">Look At</button>
+                <button class="verb-btn" id="verb-talk" onclick="setVerb('Talk to', this)">Talk To</button>
+                <button class="verb-btn" id="verb-push" onclick="setVerb('Push', this)">Push</button>
+                <button class="verb-btn" id="verb-pull" onclick="setVerb('Pull', this)">Pull</button>
+            </div>
+
+
+            <div id="profile-panel">
+                <picture>
+                    <source srcset="avatar.webp" type="image/webp">
+                    <img id="profile-avatar" src="avatar.png" alt="Portrait of Matteo G(r)eek">
+                </picture>
+                <div id="profile-text">
+                    <p class="profile-name">MATTEO GRECO</p>
+                    <p class="profile-role">CYBERSECURITY ENGINEER</p>
+                    <p class="profile-tagline">PEN-TESTER &amp; GEEK SINCE 1999</p>
+                    <p class="profile-email"><a href="mailto:matgrec@gmail.com">MATGREC@GMAIL.COM</a></p>
+                </div>
+            </div>
+
+            <div id="links-overlay" role="navigation" aria-label="Portfolio sections">
+                <button class="menu-link highlight" onclick="openPage('About')">ABOUT ME</button>
+                <button class="menu-link" onclick="openPage('Security')">SECURITY ASSESSMENTS</button>
+                <button class="menu-link" onclick="openPage('CTF')">CTF CHALLENGES</button>
+                <button class="menu-link" onclick="openPage('Contact')">CONTACT</button>
+                <button class="menu-link" onclick="openPage('certs')">CERTS</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="rotate-hint" aria-hidden="true">
+        <svg viewBox="0 0 100 40" width="90" height="36" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="4" width="20" height="32" rx="3" fill="none" stroke="var(--scumm-cyan)" stroke-width="2.5" />
+            <line x1="12" y1="31" x2="20" y2="31" stroke="var(--scumm-cyan)" stroke-width="2.5"
+                stroke-linecap="round" />
+            <path d="M32 20 H60" stroke="var(--scumm-orange)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M54 14 L62 20 L54 26" fill="none" stroke="var(--scumm-orange)" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="68" y="10" width="28" height="18" rx="3" fill="none" stroke="var(--scumm-cyan)"
+                stroke-width="2.5" />
+            <line x1="90" y1="15" x2="90" y2="22" stroke="var(--scumm-cyan)" stroke-width="2.5"
+                stroke-linecap="round" />
+        </svg>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            function updateViewportUnits() {
+                const vv = window.visualViewport;
+                const w = vv ? vv.width : window.innerWidth;
+                const h = vv ? vv.height : window.innerHeight;
+                document.documentElement.style.setProperty('--vw-px', w + 'px');
+                document.documentElement.style.setProperty('--vh-px', h + 'px');
+            }
+            updateViewportUnits();
+            window.addEventListener('resize', updateViewportUnits);
+            window.addEventListener('orientationchange', updateViewportUnits);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', updateViewportUnits);
+                window.visualViewport.addEventListener('scroll', updateViewportUnits);
+            }
+
+            /* ---------- Rotate hint auto-hide ----------
+               Shown only in portrait (CSS media query). Fades out on its own
+               after 30s so it doesn't sit on screen and cover the room for
+               visitors who choose to stay in portrait. */
+            setTimeout(() => {
+                const hint = document.getElementById('rotate-hint');
+                if (hint) hint.classList.add('hide');
+            }, 30000);
+
+            /* ---------- Boot sequence ---------- */
+            const bootLines = [
+                "G(R)EEKNET SECURE OS v3.1 — BOOTING...",
+                "MOUNTING /dev/voodoo0 ... OK",
+                "LOADING VERB.LIB ................. OK",
+                "LOADING ROOM01.SCENE ............. OK",
+                "DECRYPTING PORTFOLIO.DAT ......... OK",
+                "> WELCOME, GUEST."
+            ];
+            const bootLinesEl = document.getElementById('boot-lines');
+            const bootPromptEl = document.getElementById('boot-prompt');
+            const bootScreenEl = document.getElementById('boot-screen');
+            let bootDone = false;
+
+            function typeBootLines() {
+                bootLines.forEach((line, i) => {
+                    setTimeout(() => {
+                        const div = document.createElement('div');
+                        div.textContent = line;
+                        bootLinesEl.appendChild(div);
+                        if (i === bootLines.length - 1) {
+                            setTimeout(() => bootPromptEl.classList.add('visible'), 250);
+                        }
+                    }, i * 260);
+                });
+            }
+
+            function skipBoot() {
+                if (bootDone) return;
+                bootDone = true;
+                bootScreenEl.classList.add('fade-out');
+                setTimeout(() => { bootScreenEl.style.display = 'none'; }, 550);
+            }
+
+            typeBootLines();
+            bootScreenEl.addEventListener('click', skipBoot);
+            bootScreenEl.addEventListener('keydown', skipBoot);
+            setTimeout(skipBoot, 4200);
+
+            /* ---------- Highlight objects toggle ---------- */
+            window.toggleHighlights = function () {
+                const on = document.body.classList.toggle('show-highlights');
+                document.getElementById('highlight-utility').setAttribute('aria-pressed', on ? 'true' : 'false');
+            };
+
+            /* ---------- Verb menu ---------- */
+            const actionLine = document.getElementById('action-line');
+            let currentVerb = 'Look at';
+            let hoveredName = null;
+
+            function renderActionLine() {
+                actionLine.innerHTML = hoveredName
+                    ? `${currentVerb}<span class="obj-name">${hoveredName}</span>`
+                    : currentVerb;
+            }
+
+            window.setVerb = function (verb, btnElement) {
+                currentVerb = verb;
+                document.querySelectorAll('.verb-btn').forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+                renderActionLine();
+            };
+
+            const verbKeys = { '1': 'verb-use', '2': 'verb-look', '3': 'verb-talk', '4': 'verb-push', '5': 'verb-pull' };
+
+            /* ---------- Interaction dialogue (SCUMM-style one-liners) ---------- */
+            const interactions = {
+                'Secure Laptop': {
+                    'Look at': 'A heavily encrypted terminal running Linux. It doesn\'t run on standard voodoo software layout.',
+                    'Use': 'I try `sudo make me a sandwich`. Permission denied, obviously.',
+                    'Push': 'Pushing the hardware won\'t push my code to the production branch. I need a git command for that.',
+                    'Pull': 'I try to pull, but there are no changes to get from remote right now.'
+                },
+                'Voodoo Skull': {
+                    'Look at': 'It looks exactly like Murray, the demonic skull. He\'s probably scheming to roll onto my keyboard and delete my projects.',
+                    'Use': 'A voodoo spell won\'t fix my code. Plus, he\'d just yell at me.',
+                    'Talk to': '"Mwahahaha! I am a force of pure, unbridled evil! Your electronic gadgets cannot hold me!"',
+                    'Push': 'If I push him off the shelf, I\'ll never hear the end of the demonic cackling.',
+                    'Pull': 'He has no attached skeleton to pull, fortunately.'
+                },
+                'Helm of the Lich King': {
+                    'Look at': 'The Helm of Domination. Grants power over the undead Scourge, but it\'s a bit chilly for everyday office work.',
+                    'Use': 'A deep voice echoes in my head: "There must always be a Lich King... to command the undead botnet."',
+                    'Talk to': 'I ask it to auto-patch the production servers. I only get chilling silence.',
+                    'Push': 'I shouldn\'t anger the entity inside. Frostmourne hungers, and so do I, but mostly for pizza.',
+                    'Pull': 'It is firmly anchored by the dark power of nostalgia.'
+                },
+                'Lava Lamp': {
+                    'Look at': 'Mesmerizing. It reminds me of the glowing soup from the SCUMM bar. Definitely do not drink it.',
+                    'Use': 'It\'s already on.',
+                    'Talk to': 'It doesn\'t talk back, but the warm glow is comforting during an active directory assessment.',
+                    'Push': 'If it falls, the molten wax will ruin the floor.',
+                    'Pull': 'Ouch! That is significantly hotter than it looks.'
+                },
+                'Matteo': {
+                    'Look at': 'A ruggedly handsome pirate... wait, no. Just a cybersecurity engineer deep in his work.',
+                    'Use': 'I am currently using 100% of my processing power to hunt vulnerabilities.',
+                    'Talk to': '"I\'m Matteo G(r)eek, and I\'m a mighty hacker." Hmm. Doesn\'t have quite the ring of "mighty pirate."',
+                    'Push': 'Hey — mind the keyboard tracking, you\'ll ruin my typing flow.',
+                    'Pull': 'Stop pulling my leg, I have a penetration test due right now.'
+                },
+                'Mysterious Machine': {
+                    'Look at': 'An old, mysterious machine. No one uses it anymore.',
+                    'Use': 'Nothing happens.',
+                    'Push': 'It doesn\'t budge. Some things are built to last.',
+                    'Pull': 'The keys click back at me, unbothered.'
+                },
+                'The Dark Portal': {
+                    'Look at': 'A swirling green portal to another world. Or possibly just a misconfigured VPN tunnel, hard to tell from here.',
+                    'Use': 'I step through... and I\'m still sitting in this exact same chair. Portals, man.',
+                    'Talk to': 'Faint chanting echoes from the other side. Sounds like a raid group wiping on the first boss again.',
+                    'Push': 'I don\'t want to be the one explaining a portal breach in tomorrow\'s incident report.',
+                    'Pull': 'Pulling on the portal just disrupts the dimensional fabric... and definitely triggers a high-severity SOC alert.'
+                },
+                'The Curse of Monkey Island': {
+                    'Look at': 'A pirate\'s tale wrapped in cardboard. If only real-world incident response came with a grog-fueled soundtrack.',
+                    'Use': 'I open the box hoping for a three-headed monkey, but it\'s just a stack of old CD-ROMs.',
+                    'Talk to': 'I ask it for the Secret of Monkey Island. It just glares back in painted cardboard silence.',
+                    'Push': 'Careful, that box has survived more office moves than my last three laptops combined.',
+                    'Pull': 'It slides an inch and a decade of dust rains down. Worth it.'
+                }
+            };
+
+            const pageCache = {};
+
+            window.openPage = async function (key) {
+                clearInterval(typeTimer);
+                openModal();
+
+                if (pageCache[key]) {
+                    modalBody.innerHTML = pageCache[key];
+                    return;
+                }
+
+                modalBody.innerHTML = '<p class="modal-eyebrow">Loading…</p>';
+                try {
+                    const res = await fetch(`pages/${key.toLowerCase()}.html`);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const html = await res.text();
+                    pageCache[key] = html;
+                    modalBody.innerHTML = html;
+                } catch (err) {
+                    modalBody.innerHTML = `<h2>Couldn't load this section</h2>`;
+                }
+            };
+
+            /* ---------- Typewriter ---------- */
+            let typeTimer = null;
+            function typeWriter(el, text) {
+                clearInterval(typeTimer);
+                el.textContent = '';
+                let i = 0;
+                const speed = 25;
+                typeTimer = setInterval(() => {
+                    el.textContent += text.charAt(i);
+                    i++;
+                    if (i >= text.length) clearInterval(typeTimer);
+                }, speed);
+            }
+
+            /* ---------- Modal logic for pages ---------- */
+            const modal = document.getElementById('content-modal');
+            const modalBody = document.getElementById('modal-body');
+            const interactionPopup = document.getElementById('interaction-popup');
+            let lastFocused = null;
+
+            function openModal() {
+                // Hide tooltip if open
+                interactionPopup.style.display = 'none';
+
+                lastFocused = document.activeElement;
+                modal.classList.add('open');
+                requestAnimationFrame(() => modal.classList.add('show'));
+                modal.setAttribute('tabindex', '-1');
+                modal.focus({ preventScroll: true });
+            }
+
+            window.closeModal = function () {
+                modal.classList.remove('show');
+                setTimeout(() => modal.classList.remove('open'), 160);
+                if (lastFocused) lastFocused.focus({ preventScroll: true });
+            };
+
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+            });
+
+            /* ---------- NEW Interaction Tooltip Logic ---------- */
+            const gameWindow = document.getElementById('game-window');
+            const interactionAnnouncer = document.getElementById('interaction-announcer');
+
+            function executeInteraction(name, element) {
+                // Close main modal if it's open
+                if (modal.classList.contains('open')) closeModal();
+
+                let text = "I can't seem to do that.";
+                if (interactions[name] && interactions[name][currentVerb]) {
+                    text = interactions[name][currentVerb];
+                }
+
+                interactionPopup.style.display = 'block';
+                interactionPopup.textContent = text; // set full text first so we measure its real size
+                interactionAnnouncer.textContent = `${currentVerb} ${name}: ${text}`;
+
+
+                requestAnimationFrame(() => {
+                    const winW = gameWindow.clientWidth;
+                    const winH = gameWindow.clientHeight;
+                    const margin = 8;
+                    const popupW = interactionPopup.offsetWidth;
+                    const popupH = interactionPopup.offsetHeight;
+
+                    interactionPopup.style.transform = 'translate(-50%, 0)';
+
+                    // Horizontal: center over the object, clamped within the room
+                    let leftPos = element.offsetLeft + (element.offsetWidth / 2);
+                    const halfWidth = popupW / 2;
+                    leftPos = Math.min(Math.max(leftPos, halfWidth + margin), winW - halfWidth - margin);
+
+
+                    let topPos = element.offsetTop - 10 - popupH; // try above
+                    if (topPos < margin) {
+                        topPos = element.offsetTop + element.offsetHeight + 10; // try below instead
+                    }
+                    topPos = Math.min(Math.max(topPos, margin), winH - popupH - margin);
+
+                    interactionPopup.style.left = leftPos + 'px';
+                    interactionPopup.style.top = topPos + 'px';
+
+                    typeWriter(interactionPopup, text); // now animate the already-sized box
+                });
+            }
+
+            // Hide tooltip when clicking anywhere else
+            document.addEventListener('click', (e) => {
+                if (!e.target.classList.contains('object-hotspot')) {
+                    interactionPopup.style.display = 'none';
+                    clearInterval(typeTimer);
+                }
+            });
+
+            /* ---------- Hotspot wiring ---------- */
+            document.querySelectorAll('.object-hotspot').forEach(obj => {
+                const name = obj.getAttribute('data-name');
+                obj.setAttribute('aria-label', name);
+
+                obj.addEventListener('mouseenter', () => { hoveredName = name; renderActionLine(); });
+                obj.addEventListener('mouseleave', () => { hoveredName = null; renderActionLine(); });
+                obj.addEventListener('focus', () => { hoveredName = name; renderActionLine(); });
+                obj.addEventListener('blur', () => { hoveredName = null; renderActionLine(); });
+
+                obj.addEventListener('click', (e) => {
+                    e.stopPropagation(); // prevent document click from closing it immediately
+                    executeInteraction(name, obj);
+                });
+
+                obj.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        executeInteraction(name, obj);
+                    }
+                });
+                obj.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    executeInteraction(name, obj);
+                }, { passive: false });
+            });
+
+            /* ---------- Global keyboard shortcuts ---------- */
+            document.addEventListener('keydown', (e) => {
+                if (verbKeys[e.key]) {
+                    const btn = document.getElementById(verbKeys[e.key]);
+                    const verbMap = { 'verb-use': 'Use', 'verb-look': 'Look at', 'verb-talk': 'Talk to', 'verb-push': 'Push', 'verb-pull': 'Pull' };
+                    setVerb(verbMap[btn.id], btn);
+                }
+                if (e.key === 'h' || e.key === 'H') toggleHighlights();
+            });
+        })();
+    </script>
+</body>
+
+</html>
