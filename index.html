@@ -3,15 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-    <script>
-        (function () {
-            var vv = window.visualViewport;
-            var w = vv ? vv.width : window.innerWidth;
-            var h = vv ? vv.height : window.innerHeight;
-            document.documentElement.style.setProperty('--vw-px', w + 'px');
-            document.documentElement.style.setProperty('--vh-px', h + 'px');
-        })();
-    </script>
     <title>Matteo G(r)eek — Cybersecurity Engineer</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Matteo G(r)eek — cybersecurity engineer &amp; penetration tester from Italy.">
@@ -21,7 +12,10 @@
     <meta property="og:title" content="Matteo G(r)eek">
     <meta property="og:description"
         content="A LucasArts-style, point-and-click portfolio. Click around the room to explore.">
-    <meta property="og:image" content="scene.png">
+    <meta property="og:image" content="https://matteogreek.github.io/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://matteogreek.github.io/">
     <meta name="twitter:card" content="summary_large_image">
 
     <link rel="icon"
@@ -31,7 +25,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="scene.webp" type="image/webp">
-    <link rel="preload" as="image" href="scene.png" type="image/png">
 
     <script type="application/ld+json">
 {
@@ -41,8 +34,11 @@
     "jobTitle": "Cybersecurity Engineer",
     "description": "Cybersecurity engineer and penetration tester based in Italy.",
     "email": "matgrec@gmail.com",
-    "url": "https://matteo-gr-eek.it",
-    "sameAs": []
+    "url": "https://matteogreek.github.io/",
+    "sameAs": [
+        "https://github.com/matteogreek",
+        "https://www.linkedin.com/in/matteogreek/"
+    ]
 }
 </script>
 
@@ -81,9 +77,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            min-height: var(--vh-px, 100vh);
-            width: 100vw;
-            width: var(--vw-px, 100vw);
+            min-height: 100dvh;
             overflow: hidden;
             -webkit-tap-highlight-color: transparent;
         }
@@ -96,25 +90,26 @@
             outline-offset: 3px;
         }
 
-        #viewport-rotator {
-            width: 100vw;
-            width: var(--vw-px, 100vw);
-            height: 100vh;
-            height: var(--vh-px, 100vh);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         #game-window {
             position: relative;
             width: min(100vw, calc(100vh * (var(--room-w) / var(--room-h))));
-            width: min(var(--vw-px, 100vw), calc(var(--vh-px, 100vh) * (var(--room-w) / var(--room-h))));
-            height: min(100vh, calc(100vw * (var(--room-h) / var(--room-w))));
-            height: min(var(--vh-px, 100vh), calc(var(--vw-px, 100vw) * (var(--room-h) / var(--room-w))));
+            width: min(100vw, calc(100dvh * (var(--room-w) / var(--room-h))));
             aspect-ratio: var(--room-w) / var(--room-h);
             border: 4px solid #1a1a1a;
             outline: 1px solid #000;
+            box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        /* The room is its own layer so phones can crop it and swipe across it.
+           On desktop both layers simply fill the game window. */
+        #room-scroll,
+        #room-crop,
+        #room {
+            position: absolute;
+            inset: 0;
+        }
+
+        #room {
             background-image: url('scene.png');
             /* fallback for browsers without image-set support */
             background-size: 100% 100%;
@@ -123,32 +118,10 @@
             image-rendering: pixelated;
             image-rendering: -moz-crisp-edges;
             image-rendering: crisp-edges;
-            box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0, 0, 0, 0.6);
-        }
-
-        @media (orientation: portrait) {
-            #viewport-rotator {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100vh;
-                width: var(--vh-px, 100vh);
-                height: 100vw;
-                height: var(--vw-px, 100vw);
-                transform-origin: top left;
-                transform: rotate(90deg) translateY(-100%);
-            }
-
-            #game-window {
-                width: min(100vh, calc(100vw * (var(--room-w) / var(--room-h))));
-                width: min(var(--vh-px, 100vh), calc(var(--vw-px, 100vw) * (var(--room-w) / var(--room-h))));
-                height: min(100vw, calc(100vh * (var(--room-h) / var(--room-w))));
-                height: min(var(--vw-px, 100vw), calc(var(--vh-px, 100vh) * (var(--room-h) / var(--room-w))));
-            }
         }
 
         @supports (background-image: image-set(url('scene.webp') type('image/webp'))) {
-            #game-window {
+            #room {
                 background-image: image-set(url('scene.webp') type('image/webp'), url('scene.png') type('image/png'));
             }
         }
@@ -602,7 +575,8 @@
             padding: clamp(8px, 1.5vw, 14px) clamp(10px, 2vw, 18px);
             font-size: clamp(1.1rem, 2vw, 1.6rem);
             line-height: 1.3;
-            max-width: 35%;
+            width: max-content;
+            max-width: 40%;
             /* Keep it from stretching across the room */
             text-align: center;
             z-index: 50;
@@ -611,6 +585,10 @@
             /* Allows clicks to pass through */
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
             transform: translate(-50%, 0);
+        }
+
+        #interaction-popup.open {
+            display: block;
         }
 
         /* =========================================
@@ -624,10 +602,10 @@
             bottom: 32%;
             background: var(--panel-bg);
             border: 4px solid var(--scumm-cyan);
-            padding: clamp(14px, 3vw, 30px);
             display: none;
             z-index: 100;
             overflow-y: auto;
+            overscroll-behavior: contain;
             box-shadow: 0 0 30px rgba(0, 255, 255, 0.25);
             opacity: 0;
             transform: scale(0.96);
@@ -656,8 +634,23 @@
             border: 1px solid var(--scumm-cyan);
         }
 
+        /* Stays put while the text scrolls, so Close is always reachable */
+        .modal-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            justify-content: flex-end;
+            background: #000;
+            border-bottom: 1px dashed #333;
+        }
+
+        .modal-body {
+            padding: clamp(14px, 2.4vw, 26px) clamp(14px, 3vw, 30px);
+        }
+
         .close-btn {
-            float: right;
+            padding: 6px 16px;
             color: var(--scumm-red);
             cursor: pointer;
             font-size: clamp(1.1rem, 2.3vw, 1.7rem);
@@ -746,106 +739,270 @@
         }
 
         /* =========================================
-       BOOT SCREEN
+       COMPACT LAYOUT (phones, both orientations)
+       Portrait: room on top, controls stacked below, page scrolls.
+       Landscape: room on the left, controls on the right.
+       Keep this query in sync with `compactQuery` in the script.
        ========================================= */
-        #boot-screen {
-            position: absolute;
-            inset: 0;
-            z-index: 200;
-            background: #000;
-            color: var(--scumm-green);
-            font-family: var(--font-body);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: clamp(20px, 5vw, 60px);
-            cursor: pointer;
-            transition: opacity 0.5s ease;
-        }
-
-        #boot-screen.fade-out {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        #boot-lines {
-            font-size: clamp(0.9rem, 2vw, 1.4rem);
-            line-height: 1.6;
-        }
-
-        #boot-lines div {
-            opacity: 0;
-            animation: boot-line-in 0.05s forwards;
-        }
-
-        @keyframes boot-line-in {
-            to {
-                opacity: 1;
+        @media (orientation: portrait), (max-height: 500px) {
+            #game-window {
+                width: 100%;
+                height: auto;
+                aspect-ratio: auto;
+                border: 0;
+                background: #000;
+                box-shadow: none;
+                padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
             }
-        }
 
-        #boot-prompt {
-            margin-top: 24px;
-            font-size: clamp(0.9rem, 2vw, 1.4rem);
-            opacity: 0;
-            animation: blink-cursor 1s steps(1) infinite;
-        }
-
-        #boot-prompt.visible {
-            opacity: 1;
-            animation: blink-cursor 1s steps(2) infinite;
-        }
-
-        @keyframes blink-cursor {
-            50% {
-                opacity: 0.2;
+            #room-scroll {
+                position: relative;
+                inset: auto;
+                height: var(--room-view);
+                overflow-x: auto;
+                overflow-y: hidden;
+                overscroll-behavior-x: contain;
+                scrollbar-width: none;
             }
-        }
 
-        /* ---------- Rotate hint (phone-only, portrait-only) ---------- */
-        #rotate-hint {
-            display: none;
-            position: fixed;
-            left: 50%;
-            bottom: 18px;
-            transform: translateX(-50%);
-            z-index: 300;
-            background: rgba(0, 0, 0, 0.85);
-            border: 1px solid var(--scumm-orange);
-            border-radius: 6px;
-            padding: 8px 14px;
-            pointer-events: none;
-            animation: rotate-hint-pulse 2s ease-in-out infinite;
-            opacity: 1;
-            transition: opacity 0.6s ease;
-        }
+            #room-scroll::-webkit-scrollbar {
+                display: none;
+            }
 
-        /* Added by JS ~30s after load so the hint doesn't sit on screen
-           forever and cover the room. display:none (not just opacity)
-           once fully faded, so it also stops blocking any (unlikely)
-           pointer events for good. */
-        #rotate-hint.hide {
-            opacity: 0;
-            pointer-events: none;
-        }
+            #room-crop {
+                position: relative;
+                inset: auto;
+                width: calc(var(--room-view) / 0.705 * var(--room-w) / var(--room-h));
+                height: 100%;
+                margin: 0 auto;
+                overflow: hidden;
+                overflow: clip;
+            }
 
-        @media (orientation: portrait) {
-            #rotate-hint {
+            /* Only the top 70.5% of the artwork is the room; the rest is an
+               old UI baked into the image, which the crop hides. */
+            #room {
+                position: relative;
+                inset: auto;
+                height: calc(var(--room-view) / 0.705);
+            }
+
+            #ui-backdrop {
+                display: none;
+            }
+
+            #action-line,
+            #verbs-overlay,
+            #profile-panel,
+            #links-overlay {
+                position: static;
+                width: 100%;
+                height: auto;
+                flex-shrink: 0;
+            }
+
+            #action-line {
+                height: 48px;
+                justify-content: flex-start;
+                padding: 0 104px 0 12px;
+                font-size: 1.25rem;
+                line-height: 1;
+            }
+
+            .utility-btn {
+                left: auto;
+                right: 8px;
+                height: 44px;
+                padding: 0 8px;
+                border-color: transparent;
+                background: none;
+                color: #b5bdb5;
+                font-size: 1rem;
+            }
+
+            .wide-only {
+                display: none;
+            }
+
+            /* Dialogue is a fixed strip here, never on top of anything */
+            #interaction-popup,
+            #interaction-popup.open {
+                position: static;
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                width: auto;
+                max-width: none;
+                flex-shrink: 0;
+                padding: 6px 12px;
+                border-width: 1px 0;
+                border-color: #1c5a5a;
+                box-shadow: none;
+                transform: none;
+                font-size: 1.25rem;
+                line-height: 1.2;
+            }
+
+            #interaction-popup:empty::before {
+                content: "Swipe to look around. Tap an object to interact.";
+                color: #8b958b;
+            }
+
+            #verbs-overlay {
+                display: grid;
+                grid-template-columns: repeat(5, auto);
+                gap: 6px;
+                padding: 8px;
+            }
+
+            .verb-btn {
+                min-height: 44px;
+                padding: 0 4px;
+                font-size: 1.2rem;
+                border-width: 2px;
+                white-space: nowrap;
+            }
+
+            #profile-panel {
+                padding: 8px 12px;
+                gap: 14px;
+                border-top: 1px dashed #333;
+            }
+
+            #profile-avatar {
+                width: 76px;
+                height: 76px;
+            }
+
+            .profile-name {
+                font-size: 0.85rem;
+            }
+
+            .profile-role,
+            .profile-tagline,
+            .profile-email a {
+                font-size: 1.15rem;
+            }
+
+            .profile-email a {
+                display: inline-block;
+                padding: 6px 0;
+            }
+
+            #links-overlay {
+                grid-template-columns: 1fr;
+                gap: 0;
+                padding: 0 12px;
+            }
+
+            .menu-link {
+                width: 100%;
+                min-height: 46px;
+                font-size: 1.35rem;
+                border-top: 1px dashed #333;
+            }
+
+            #content-modal {
+                position: fixed;
+                inset: 0;
+                border-width: 2px;
+                padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            }
+
+            .close-btn {
+                min-height: 48px;
+                font-size: 1.35rem;
+            }
+
+            .modal-body p,
+            .modal-body li {
+                font-size: 1.3rem;
+                line-height: 1.4;
+            }
+
+            .modal-eyebrow {
+                font-size: 1.1rem;
             }
         }
 
-        @keyframes rotate-hint-pulse {
-
-            0%,
-            100% {
-                opacity: 0.5;
+        @media (orientation: portrait) and (min-height: 500.02px) {
+            body {
+                display: block;
+                overflow: hidden auto;
             }
 
-            50% {
-                opacity: 1;
+            body.modal-open {
+                overflow: hidden;
+            }
+
+            /* 82vw makes the title in the artwork just fit the screen width */
+            #game-window {
+                --room-view: min(82vw, 55vh);
+                --room-view: min(82vw, 55svh);
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            /* Lets the controls and the dialogue strip share one column */
+            #panel {
+                display: contents;
+            }
+
+            #room-scroll { order: 1; }
+            #action-line { order: 2; }
+            #interaction-popup, #interaction-popup.open { order: 3; height: 6.4rem; }
+            #verbs-overlay { order: 4; }
+            #links-overlay { order: 5; }
+            #profile-panel { order: 6; }
+
+            .utility-btn {
+                top: calc(var(--room-view) + 2px);
+            }
+        }
+
+        @media (max-height: 500px) {
+            #game-window {
+                --dialogue-h: 4.8rem;
+                --room-view: calc(100vh - var(--dialogue-h));
+                --room-view: calc(100dvh - var(--dialogue-h));
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) min(44%, 330px);
+                grid-template-rows: var(--room-view) var(--dialogue-h);
+                height: 100vh;
+                height: 100dvh;
+            }
+
+            #room-scroll { grid-area: 1 / 1; }
+            #interaction-popup, #interaction-popup.open { grid-area: 2 / 1; }
+
+            #panel {
+                grid-area: 1 / 2 / 3 / 3;
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                overflow-y: auto;
+                border-left: 1px solid #1c5a5a;
+            }
+
+            .utility-btn {
+                top: 2px;
+            }
+
+            #profile-panel {
+                order: 1; /* after the menu links, as in portrait */
+            }
+
+            #profile-avatar {
+                width: 60px;
+                height: 60px;
+            }
+
+            .profile-role,
+            .profile-tagline,
+            .profile-email a {
+                font-size: 1rem;
             }
         }
 
@@ -854,22 +1011,12 @@
             #scanline-overlay::before,
             .screen-glow,
             #lava-light,
-            body.show-highlights .object-hotspot::after,
-            #rotate-hint,
-            #boot-prompt {
+            body.show-highlights .object-hotspot::after {
                 animation: none !important;
             }
 
             #content-modal {
                 transition: none;
-            }
-        }
-
-        @media (max-width: 700px) {
-            .utility-btn {
-                top: 6px;
-                left: 6px;
-                padding: 3px 6px;
             }
         }
 
@@ -902,161 +1049,97 @@
         </div>
     </noscript>
 
-    <div id="viewport-rotator">
-        <div id="game-window">
+    <div id="game-window">
 
-            <div id="boot-screen" role="button" tabindex="0" aria-label="Skip intro">
-                <div id="boot-lines"></div>
-                <div id="boot-prompt">▌ click, tap, or press any key to continue</div>
+            <div id="room-scroll">
+                <div id="room-crop">
+                    <div id="room">
+                        <div id="scanline-overlay"></div>
+                        <div class="screen-glow" id="laptop-glow"></div>
+                        <div class="screen-glow" id="crt-glow"></div>
+                        <div id="lava-light"></div>
+                        <div id="vignette"></div>
+
+                        <div class="object-hotspot" id="obj-lava" data-name="Lava Lamp" tabindex="0" role="button"></div>
+                        <div class="object-hotspot" id="obj-laptop" data-name="Secure Laptop" tabindex="0" role="button"></div>
+                        <div class="object-hotspot" id="obj-character" data-name="Matteo" tabindex="0" role="button"></div>
+                        <div class="object-hotspot" id="obj-skull" data-name="Voodoo Skull" tabindex="0" role="button"></div>
+                        <div class="object-hotspot" id="obj-lichking" data-name="Helm of the Lich King" tabindex="0" role="button">
+                        </div>
+                        <div class="object-hotspot" id="obj-c64" data-name="Mysterious Machine" tabindex="0" role="button"></div>
+                        <div class="object-hotspot" id="obj-wow" data-name="The Dark Portal" tabindex="0" role="button"></div>
+                        <div class="object-hotspot" id="obj-comi" data-name="The Curse of Monkey Island" tabindex="0" role="button">
+                        </div>
+
+                    </div>
+                </div>
             </div>
-
-            <button class="utility-btn" id="highlight-utility" onclick="toggleHighlights()" aria-pressed="false">[
-                HIGHLIGHT OBJECTS ]</button>
 
             <!-- The new interactive popup tooltip (decorative, typewriter effect) -->
             <div id="interaction-popup" aria-hidden="true"></div>
             <!-- Accessible announcement of the same line, set once, not char-by-char -->
             <div id="interaction-announcer" class="sr-only" aria-live="polite"></div>
 
-            <div id="content-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-                <button class="close-btn" onclick="closeModal()" aria-label="Close">[X] CLOSE</button>
-                <div id="modal-body" class="modal-body"></div>
-            </div>
-
-            <div id="scanline-overlay"></div>
-            <div class="screen-glow" id="laptop-glow"></div>
-            <div class="screen-glow" id="crt-glow"></div>
-            <div id="lava-light"></div>
-            <div id="vignette"></div>
-
-            <div class="object-hotspot" id="obj-lava" data-name="Lava Lamp" tabindex="0" role="button"></div>
-            <div class="object-hotspot" id="obj-laptop" data-name="Secure Laptop" tabindex="0" role="button"></div>
-            <div class="object-hotspot" id="obj-character" data-name="Matteo" tabindex="0" role="button"></div>
-            <div class="object-hotspot" id="obj-skull" data-name="Voodoo Skull" tabindex="0" role="button"></div>
-            <div class="object-hotspot" id="obj-lichking" data-name="Helm of the Lich King" tabindex="0" role="button">
-            </div>
-            <div class="object-hotspot" id="obj-c64" data-name="Mysterious Machine" tabindex="0" role="button"></div>
-            <div class="object-hotspot" id="obj-wow" data-name="The Dark Portal" tabindex="0" role="button"></div>
-            <div class="object-hotspot" id="obj-comi" data-name="The Curse of Monkey Island" tabindex="0" role="button">
-            </div>
-
             <div id="ui-backdrop"></div>
-            <div id="action-line">Look at</div>
 
-            <div id="verbs-overlay" role="group" aria-label="Verb selector">
-                <button class="verb-btn" id="verb-use" onclick="setVerb('Use', this)">Use</button>
-                <button class="verb-btn active" id="verb-look" onclick="setVerb('Look at', this)">Look At</button>
-                <button class="verb-btn" id="verb-talk" onclick="setVerb('Talk to', this)">Talk To</button>
-                <button class="verb-btn" id="verb-push" onclick="setVerb('Push', this)">Push</button>
-                <button class="verb-btn" id="verb-pull" onclick="setVerb('Pull', this)">Pull</button>
-            </div>
+            <div id="panel">
+                <button class="utility-btn" id="highlight-utility" onclick="toggleHighlights()" aria-pressed="false"
+                    aria-label="Highlight objects">[ HIGHLIGHT<span class="wide-only"> OBJECTS</span> ]</button>
+                <div id="action-line">Look at</div>
+
+                <div id="verbs-overlay" role="group" aria-label="Verb selector">
+                    <button class="verb-btn" id="verb-use" onclick="setVerb('Use', this)">Use</button>
+                    <button class="verb-btn active" id="verb-look" onclick="setVerb('Look at', this)">Look At</button>
+                    <button class="verb-btn" id="verb-talk" onclick="setVerb('Talk to', this)">Talk To</button>
+                    <button class="verb-btn" id="verb-push" onclick="setVerb('Push', this)">Push</button>
+                    <button class="verb-btn" id="verb-pull" onclick="setVerb('Pull', this)">Pull</button>
+                </div>
 
 
-            <div id="profile-panel">
-                <picture>
-                    <source srcset="avatar.webp" type="image/webp">
-                    <img id="profile-avatar" src="avatar.png" alt="Portrait of Matteo G(r)eek">
-                </picture>
-                <div id="profile-text">
-                    <p class="profile-name">MATTEO GRECO</p>
-                    <p class="profile-role">CYBERSECURITY ENGINEER</p>
-                    <p class="profile-tagline">PEN-TESTER &amp; GEEK SINCE 1999</p>
-                    <p class="profile-email"><a href="mailto:matgrec@gmail.com">MATGREC@GMAIL.COM</a></p>
+                <div id="profile-panel">
+                    <picture>
+                        <source srcset="avatar.webp" type="image/webp">
+                        <img id="profile-avatar" src="avatar.png" alt="Portrait of Matteo G(r)eek">
+                    </picture>
+                    <div id="profile-text">
+                        <p class="profile-name">MATTEO GRECO</p>
+                        <p class="profile-role">CYBERSECURITY ENGINEER</p>
+                        <p class="profile-tagline">PEN-TESTER &amp; GEEK SINCE 1999</p>
+                        <p class="profile-email"><a href="mailto:matgrec@gmail.com">MATGREC@GMAIL.COM</a></p>
+                    </div>
+                </div>
+
+                <div id="links-overlay" role="navigation" aria-label="Portfolio sections">
+                    <button class="menu-link highlight" onclick="openPage('About')">ABOUT ME</button>
+                    <button class="menu-link" onclick="openPage('Security')">SECURITY ASSESSMENTS</button>
+                    <button class="menu-link" onclick="openPage('CTF')">CTF CHALLENGES</button>
+                    <button class="menu-link" onclick="openPage('Contact')">CONTACT</button>
+                    <button class="menu-link" onclick="openPage('certs')">CERTS</button>
                 </div>
             </div>
 
-            <div id="links-overlay" role="navigation" aria-label="Portfolio sections">
-                <button class="menu-link highlight" onclick="openPage('About')">ABOUT ME</button>
-                <button class="menu-link" onclick="openPage('Security')">SECURITY ASSESSMENTS</button>
-                <button class="menu-link" onclick="openPage('CTF')">CTF CHALLENGES</button>
-                <button class="menu-link" onclick="openPage('Contact')">CONTACT</button>
-                <button class="menu-link" onclick="openPage('certs')">CERTS</button>
+            <div id="content-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+                <div class="modal-bar">
+                    <button class="close-btn" onclick="closeModal()" aria-label="Close">[X] CLOSE</button>
+                </div>
+                <div id="modal-body" class="modal-body"></div>
             </div>
 
-        </div>
-    </div>
-
-    <div id="rotate-hint" aria-hidden="true">
-        <svg viewBox="0 0 100 40" width="90" height="36" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="4" width="20" height="32" rx="3" fill="none" stroke="var(--scumm-cyan)" stroke-width="2.5" />
-            <line x1="12" y1="31" x2="20" y2="31" stroke="var(--scumm-cyan)" stroke-width="2.5"
-                stroke-linecap="round" />
-            <path d="M32 20 H60" stroke="var(--scumm-orange)" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M54 14 L62 20 L54 26" fill="none" stroke="var(--scumm-orange)" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="68" y="10" width="28" height="18" rx="3" fill="none" stroke="var(--scumm-cyan)"
-                stroke-width="2.5" />
-            <line x1="90" y1="15" x2="90" y2="22" stroke="var(--scumm-cyan)" stroke-width="2.5"
-                stroke-linecap="round" />
-        </svg>
     </div>
 
     <script>
         (function () {
             "use strict";
 
-            function updateViewportUnits() {
-                const vv = window.visualViewport;
-                const w = vv ? vv.width : window.innerWidth;
-                const h = vv ? vv.height : window.innerHeight;
-                document.documentElement.style.setProperty('--vw-px', w + 'px');
-                document.documentElement.style.setProperty('--vh-px', h + 'px');
+            /* ---------- Compact layout: start centred on the desk ---------- */
+            const compactQuery = window.matchMedia('(orientation: portrait), (max-height: 500px)');
+            const roomScroll = document.getElementById('room-scroll');
+            function centerRoom() {
+                roomScroll.scrollLeft = (roomScroll.scrollWidth - roomScroll.clientWidth) / 2;
             }
-            updateViewportUnits();
-            window.addEventListener('resize', updateViewportUnits);
-            window.addEventListener('orientationchange', updateViewportUnits);
-            if (window.visualViewport) {
-                window.visualViewport.addEventListener('resize', updateViewportUnits);
-                window.visualViewport.addEventListener('scroll', updateViewportUnits);
-            }
-
-            /* ---------- Rotate hint auto-hide ----------
-               Shown only in portrait (CSS media query). Fades out on its own
-               after 30s so it doesn't sit on screen and cover the room for
-               visitors who choose to stay in portrait. */
-            setTimeout(() => {
-                const hint = document.getElementById('rotate-hint');
-                if (hint) hint.classList.add('hide');
-            }, 30000);
-
-            /* ---------- Boot sequence ---------- */
-            const bootLines = [
-                "G(R)EEKNET SECURE OS v3.1 — BOOTING...",
-                "MOUNTING /dev/voodoo0 ... OK",
-                "LOADING VERB.LIB ................. OK",
-                "LOADING ROOM01.SCENE ............. OK",
-                "DECRYPTING PORTFOLIO.DAT ......... OK",
-                "> WELCOME, GUEST."
-            ];
-            const bootLinesEl = document.getElementById('boot-lines');
-            const bootPromptEl = document.getElementById('boot-prompt');
-            const bootScreenEl = document.getElementById('boot-screen');
-            let bootDone = false;
-
-            function typeBootLines() {
-                bootLines.forEach((line, i) => {
-                    setTimeout(() => {
-                        const div = document.createElement('div');
-                        div.textContent = line;
-                        bootLinesEl.appendChild(div);
-                        if (i === bootLines.length - 1) {
-                            setTimeout(() => bootPromptEl.classList.add('visible'), 250);
-                        }
-                    }, i * 260);
-                });
-            }
-
-            function skipBoot() {
-                if (bootDone) return;
-                bootDone = true;
-                bootScreenEl.classList.add('fade-out');
-                setTimeout(() => { bootScreenEl.style.display = 'none'; }, 550);
-            }
-
-            typeBootLines();
-            bootScreenEl.addEventListener('click', skipBoot);
-            bootScreenEl.addEventListener('keydown', skipBoot);
-            setTimeout(skipBoot, 4200);
+            centerRoom();
+            compactQuery.addEventListener('change', centerRoom);
+            window.matchMedia('(orientation: portrait)').addEventListener('change', centerRoom);
 
             /* ---------- Highlight objects toggle ---------- */
             window.toggleHighlights = function () {
@@ -1184,27 +1267,56 @@
             const modalBody = document.getElementById('modal-body');
             const interactionPopup = document.getElementById('interaction-popup');
             let lastFocused = null;
+            let closeTimer = null;
 
             function openModal() {
                 // Hide tooltip if open
-                interactionPopup.style.display = 'none';
+                hidePopup();
+                clearTimeout(closeTimer);
 
-                lastFocused = document.activeElement;
+                if (!modal.contains(document.activeElement)) lastFocused = document.activeElement;
+                document.body.classList.add('modal-open');
+                modal.scrollTop = 0;
                 modal.classList.add('open');
                 requestAnimationFrame(() => modal.classList.add('show'));
                 modal.setAttribute('tabindex', '-1');
                 modal.focus({ preventScroll: true });
             }
 
+            function hidePopup() {
+                clearInterval(typeTimer);
+                interactionPopup.classList.remove('open');
+                interactionPopup.textContent = '';
+                interactionPopup.style.width = interactionPopup.style.height = '';
+            }
+            compactQuery.addEventListener('change', hidePopup);
+
             window.closeModal = function () {
                 modal.classList.remove('show');
-                setTimeout(() => modal.classList.remove('open'), 160);
+                document.body.classList.remove('modal-open');
+                clearTimeout(closeTimer);
+                closeTimer = setTimeout(() => modal.classList.remove('open'), 160);
                 if (lastFocused) lastFocused.focus({ preventScroll: true });
             };
 
             modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+                if (!modal.classList.contains('show')) return;
+                if (e.key === 'Escape') closeModal();
+                if (e.key === 'Tab') {
+                    // Keep keyboard focus inside the open section
+                    const items = [...modal.querySelectorAll('button, a[href]')];
+                    const first = items[0];
+                    const last = items[items.length - 1];
+                    const current = document.activeElement;
+                    if (e.shiftKey && (current === first || current === modal || !modal.contains(current))) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && (current === last || !modal.contains(current))) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
             });
 
             /* ---------- NEW Interaction Tooltip Logic ---------- */
@@ -1213,26 +1325,32 @@
 
             function executeInteraction(name, element) {
                 // Close main modal if it's open
-                if (modal.classList.contains('open')) closeModal();
+                if (modal.classList.contains('show')) {
+                    lastFocused = element;
+                    closeModal();
+                }
+
+                // Touch screens have no hover, so name the object here too
+                hoveredName = name;
+                renderActionLine();
 
                 let text = "I can't seem to do that.";
                 if (interactions[name] && interactions[name][currentVerb]) {
                     text = interactions[name][currentVerb];
                 }
 
-                interactionPopup.style.display = 'block';
+                interactionPopup.style.width = interactionPopup.style.height = '';
+                interactionPopup.classList.add('open');
                 interactionPopup.textContent = text; // set full text first so we measure its real size
                 interactionAnnouncer.textContent = `${currentVerb} ${name}: ${text}`;
 
 
                 requestAnimationFrame(() => {
                     const winW = gameWindow.clientWidth;
-                    const winH = gameWindow.clientHeight;
+                    const winH = gameWindow.clientHeight * 0.705; // room only, never over the controls
                     const margin = 8;
                     const popupW = interactionPopup.offsetWidth;
                     const popupH = interactionPopup.offsetHeight;
-
-                    interactionPopup.style.transform = 'translate(-50%, 0)';
 
                     // Horizontal: center over the object, clamped within the room
                     let leftPos = element.offsetLeft + (element.offsetWidth / 2);
@@ -1249,6 +1367,12 @@
                     interactionPopup.style.left = leftPos + 'px';
                     interactionPopup.style.top = topPos + 'px';
 
+                    // Lock the size so the box doesn't reflow while the text types out
+                    if (!compactQuery.matches) {
+                        interactionPopup.style.width = (popupW + 1) + 'px';
+                        interactionPopup.style.height = popupH + 'px';
+                    }
+
                     typeWriter(interactionPopup, text); // now animate the already-sized box
                 });
             }
@@ -1256,8 +1380,9 @@
             // Hide tooltip when clicking anywhere else
             document.addEventListener('click', (e) => {
                 if (!e.target.classList.contains('object-hotspot')) {
-                    interactionPopup.style.display = 'none';
-                    clearInterval(typeTimer);
+                    hidePopup();
+                    hoveredName = null;
+                    renderActionLine();
                 }
             });
 
@@ -1282,10 +1407,6 @@
                         executeInteraction(name, obj);
                     }
                 });
-                obj.addEventListener('touchstart', (e) => {
-                    e.preventDefault();
-                    executeInteraction(name, obj);
-                }, { passive: false });
             });
 
             /* ---------- Global keyboard shortcuts ---------- */
