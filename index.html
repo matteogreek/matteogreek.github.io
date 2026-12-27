@@ -24,7 +24,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="preload" as="image" href="scene.webp" type="image/webp">
+    <link rel="preload" as="image" href="scene-phone.webp" type="image/webp"
+        media="(orientation: portrait) and (max-width: 600px)">
+    <link rel="preload" as="image" href="scene.webp" type="image/webp"
+        media="not all and (orientation: portrait) and (max-width: 600px)">
 
     <script type="application/ld+json">
 {
@@ -138,16 +141,6 @@
         /* =========================================
        AMBIENT LIGHTING
        ========================================= */
-        @keyframes scroll-scanlines {
-            from {
-                transform: translateY(0);
-            }
-
-            to {
-                transform: translateY(4px);
-            }
-        }
-
         #scanline-overlay {
             position: absolute;
             top: 0;
@@ -168,71 +161,17 @@
             height: calc(100% + 4px);
             background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
             background-size: 100% 4px;
-            animation: scroll-scanlines 0.5s linear infinite;
-            will-change: transform;
         }
 
-        @keyframes monitor-pulse {
-
-            0%,
-            100% {
-                opacity: 0.2;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.5;
-                transform: scale(1.05);
-            }
-        }
-
-        .screen-glow {
+        /* Animated pixel art, drawn by scene.js over the room part of the picture */
+        #scene-fx {
             position: absolute;
-            background: radial-gradient(circle, rgba(0, 255, 255, 0.28) 0%, rgba(0, 255, 255, 0) 70%);
-            animation: monitor-pulse 4s infinite ease-in-out;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70.443%;
             pointer-events: none;
-            z-index: 3;
-            will-change: opacity, transform;
-        }
-
-        #laptop-glow {
-            top: 45%;
-            left: 35%;
-            width: 15%;
-            height: 20%;
-        }
-
-        #crt-glow {
-            top: 28%;
-            left: 28%;
-            width: 18%;
-            height: 25%;
-            animation-delay: 1s;
-        }
-
-        @keyframes lava-pulse {
-
-            0%,
-            100% {
-                opacity: 0.3;
-            }
-
-            50% {
-                opacity: 0.7;
-            }
-        }
-
-        #lava-light {
-            position: absolute;
-            top: 30%;
-            left: -1%;
-            width: 10%;
-            height: 35%;
-            background: radial-gradient(circle, rgba(255, 100, 0, 0.35) 0%, rgba(255, 100, 0, 0) 70%);
-            animation: lava-pulse 6s infinite ease-in-out;
-            pointer-events: none;
-            z-index: 3;
-            will-change: opacity;
+            image-rendering: pixelated;
         }
 
         /* =========================================
@@ -600,7 +539,7 @@
             left: 12%;
             right: 12%;
             bottom: 32%;
-            background: var(--panel-bg);
+            background: #000;
             border: 4px solid var(--scumm-cyan);
             display: none;
             z-index: 100;
@@ -640,7 +579,10 @@
             top: 0;
             z-index: 1;
             display: flex;
-            justify-content: flex-end;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-left: clamp(14px, 3vw, 30px);
             background: #000;
             border-bottom: 1px dashed #333;
         }
@@ -649,7 +591,81 @@
             padding: clamp(14px, 2.4vw, 26px) clamp(14px, 3vw, 30px);
         }
 
+        .modal-bar h2 {
+            margin: 0;
+            padding: 8px 0;
+        }
+
+        .modal-lead {
+            color: var(--scumm-green);
+        }
+
+        .modal-body h3 {
+            color: var(--scumm-cyan);
+            font-size: clamp(1.1rem, 2.1vw, 1.45rem);
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .link-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+            gap: 12px;
+            margin: 14px 0 6px;
+        }
+
+        /* One lone button should not stretch across the whole panel */
+        .link-button:only-child {
+            max-width: 420px;
+        }
+
+        .link-button {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-height: 72px;
+            padding: 10px 16px;
+            border: 2px solid var(--scumm-cyan);
+            color: var(--scumm-cyan);
+            text-decoration: none;
+        }
+
+        .link-button:hover,
+        .link-button:focus-visible {
+            background: var(--scumm-cyan);
+            color: #000;
+        }
+
+        .link-button b,
+        .link-button small {
+            display: block;
+            font-weight: normal;
+            line-height: 1.2;
+        }
+
+        .link-button b {
+            font-size: 1.6rem;
+            text-transform: uppercase;
+        }
+
+        .link-button small {
+            color: #eee;
+            font-size: 1.25rem;
+        }
+
+        .link-button:hover small,
+        .link-button:focus-visible small {
+            color: #000;
+        }
+
+        .link-button img {
+            flex-shrink: 0;
+            border: 2px solid currentColor;
+        }
+
         .close-btn {
+            flex-shrink: 0;
             padding: 6px 16px;
             color: var(--scumm-red);
             cursor: pointer;
@@ -914,6 +930,10 @@
                 font-size: 1.35rem;
             }
 
+            .modal-bar h2 {
+                font-size: 0.85rem;
+            }
+
             .modal-body p,
             .modal-body li {
                 font-size: 1.3rem;
@@ -962,6 +982,50 @@
             }
         }
 
+        /* Phones held upright get their own picture: everything in one tall
+           room, no swiping. Same query as `phoneQuery` in scene.js. */
+        @media (orientation: portrait) and (max-width: 600px) {
+            #game-window {
+                --room-w: 640;
+                --room-h: 686;
+                --room-view: min(107.19vw, 72vh);
+                --room-view: min(107.19vw, 72svh);
+            }
+
+            #room-crop {
+                width: calc(var(--room-view) * var(--room-w) / var(--room-h));
+            }
+
+            #room {
+                height: 100%;
+                background-image: url('scene-phone.webp');
+            }
+
+            #scene-fx,
+            #scanline-overlay {
+                height: 100%;
+            }
+
+            #interaction-popup,
+            #interaction-popup.open {
+                height: 5.3rem;
+                font-size: 1.15rem;
+            }
+
+            #interaction-popup:empty::before {
+                content: "Tap an object to interact.";
+            }
+
+            #obj-lava { left: 3.8%; top: 15.7%; width: 6.7%; height: 22.9%; }
+            #obj-skull { left: 17.5%; top: 17.3%; width: 13.4%; height: 12.2%; }
+            #obj-c64 { left: 14.8%; top: 29.9%; width: 18.0%; height: 8.9%; }
+            #obj-wow { left: 46.2%; top: 25.1%; width: 13.1%; height: 13.8%; }
+            #obj-comi { left: 70.0%; top: 23.3%; width: 14.2%; height: 15.0%; }
+            #obj-lichking { left: 84.8%; top: 20.6%; width: 13.0%; height: 18.4%; }
+            #obj-character { left: 44%; top: 45%; width: 40%; height: 40%; }
+            #obj-laptop { left: 17%; top: 71%; width: 50%; height: 28%; }
+        }
+
         @media (max-height: 500px) {
             #game-window {
                 --dialogue-h: 4.8rem;
@@ -1008,9 +1072,6 @@
 
         @media (prefers-reduced-motion: reduce) {
 
-            #scanline-overlay::before,
-            .screen-glow,
-            #lava-light,
             body.show-highlights .object-hotspot::after {
                 animation: none !important;
             }
@@ -1054,10 +1115,8 @@
             <div id="room-scroll">
                 <div id="room-crop">
                     <div id="room">
+                        <canvas id="scene-fx" aria-hidden="true"></canvas>
                         <div id="scanline-overlay"></div>
-                        <div class="screen-glow" id="laptop-glow"></div>
-                        <div class="screen-glow" id="crt-glow"></div>
-                        <div id="lava-light"></div>
                         <div id="vignette"></div>
 
                         <div class="object-hotspot" id="obj-lava" data-name="Lava Lamp" tabindex="0" role="button"></div>
@@ -1120,6 +1179,7 @@
 
             <div id="content-modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
                 <div class="modal-bar">
+                    <h2 id="modal-heading"></h2>
                     <button class="close-btn" onclick="closeModal()" aria-label="Close">[X] CLOSE</button>
                 </div>
                 <div id="modal-body" class="modal-body"></div>
@@ -1127,6 +1187,7 @@
 
     </div>
 
+    <script src="scene.js" defer></script>
     <script>
         (function () {
             "use strict";
@@ -1227,39 +1288,52 @@
 
             const pageCache = {};
 
+            // Each page starts with an <h2>; it goes in the bar next to Close
+            function showPage(html) {
+                modalBody.innerHTML = html;
+                const title = modalBody.querySelector('h2');
+                document.getElementById('modal-heading').textContent = title ? title.textContent : '';
+                if (title) title.remove();
+            }
+
             window.openPage = async function (key) {
                 clearInterval(typeTimer);
                 openModal();
 
                 if (pageCache[key]) {
-                    modalBody.innerHTML = pageCache[key];
+                    showPage(pageCache[key]);
                     return;
                 }
 
-                modalBody.innerHTML = '<p class="modal-eyebrow">Loading…</p>';
+                showPage('<h2>Loading…</h2>');
                 try {
                     const res = await fetch(`pages/${key.toLowerCase()}.html`);
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const html = await res.text();
                     pageCache[key] = html;
-                    modalBody.innerHTML = html;
+                    showPage(html);
                 } catch (err) {
-                    modalBody.innerHTML = `<h2>Couldn't load this section</h2>`;
+                    showPage("<h2>Couldn't load this section</h2>");
                 }
             };
 
             /* ---------- Typewriter ---------- */
             let typeTimer = null;
-            function typeWriter(el, text) {
+            function stopTyping() {
                 clearInterval(typeTimer);
+                if (window.livingRoom) livingRoom.talk(false);
+            }
+            function typeWriter(el, text) {
+                stopTyping();
                 el.textContent = '';
                 let i = 0;
                 const speed = 25;
                 typeTimer = setInterval(() => {
                     el.textContent += text.charAt(i);
                     i++;
-                    if (i >= text.length) clearInterval(typeTimer);
+                    if (i >= text.length) stopTyping();
                 }, speed);
+                if (window.livingRoom) livingRoom.talk(true);
             }
 
             /* ---------- Modal logic for pages ---------- */
@@ -1276,6 +1350,8 @@
 
                 if (!modal.contains(document.activeElement)) lastFocused = document.activeElement;
                 document.body.classList.add('modal-open');
+                // On phones the section covers the whole room, so stop drawing it
+                if (window.livingRoom && compactQuery.matches) livingRoom.pause(true);
                 modal.scrollTop = 0;
                 modal.classList.add('open');
                 requestAnimationFrame(() => modal.classList.add('show'));
@@ -1284,7 +1360,7 @@
             }
 
             function hidePopup() {
-                clearInterval(typeTimer);
+                stopTyping();
                 interactionPopup.classList.remove('open');
                 interactionPopup.textContent = '';
                 interactionPopup.style.width = interactionPopup.style.height = '';
@@ -1294,6 +1370,7 @@
             window.closeModal = function () {
                 modal.classList.remove('show');
                 document.body.classList.remove('modal-open');
+                if (window.livingRoom) livingRoom.pause(false);
                 clearTimeout(closeTimer);
                 closeTimer = setTimeout(() => modal.classList.remove('open'), 160);
                 if (lastFocused) lastFocused.focus({ preventScroll: true });
@@ -1341,6 +1418,7 @@
 
                 interactionPopup.style.width = interactionPopup.style.height = '';
                 interactionPopup.classList.add('open');
+                if (window.livingRoom) livingRoom.react(element.id.replace('obj-', ''));
                 interactionPopup.textContent = text; // set full text first so we measure its real size
                 interactionAnnouncer.textContent = `${currentVerb} ${name}: ${text}`;
 
